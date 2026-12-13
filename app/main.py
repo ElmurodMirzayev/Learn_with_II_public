@@ -1,4 +1,14 @@
+import asyncio
+import logging
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from alembic import command as alembic_command
+from alembic.config import Config as AlembicConfig
 from fastapi import FastAPI, Request, Depends, status
+from sqlalchemy import text
+
+from app.db.session import engine
 from fastapi.responses import RedirectResponse, JSONResponse
 
 from app.api.v1.router import router
@@ -12,7 +22,30 @@ from fastapi.responses import HTMLResponse
 from typing import Annotated
 from urllib.parse import urlencode
 
-app = FastAPI()
+logger = logging.getLogger("uvicorn.error")
+ROOT_DIR = Path(__file__).resolve().parent.parent
+
+
+def run_migrations() -> None:
+    config = AlembicConfig(str(ROOT_DIR / "alembic.ini"))
+    config.set_main_option("script_location", str(ROOT_DIR / "migrations"))
+    config.attributes["skip_logging_config"] = True
+    alembic_command.upgrade(config, "head")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Bring the database schema up to date on start, so a fresh database
+    # (e.g. on a new host) works without a separate migration step.
+    try:
+        await asyncio.to_thread(run_migrations)
+        logger.info("Database migrations are up to date")
+    except Exception:
+        logger.exception("Database migrations failed")
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 app.include_router(router)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
@@ -62,6 +95,21 @@ async def on_auth_required(request: Request, exc: AuthRequired):
         status_code=status.HTTP_401_UNAUTHORIZED,
         headers={"WWW-Authenticate": "Bearer"},
     )
+
+
+@app.get("/health")
+async def health():
+    """Liveness and database check for the hosting platform."""
+    try:
+        async with engine.connect() as connection:
+            await connection.execute(text("SELECT 1"))
+            users_table = await connection.scalar(text("SELECT to_regclass('public.user_account') IS NOT NULL"))
+    except Exception as exc:
+        return JSONResponse(
+            {"status": "error", "database": type(exc).__name__},
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+    return {"status": "ok", "database": "ok", "tables": bool(users_table)}
 
 
 @app.get('/', response_class=HTMLResponse)

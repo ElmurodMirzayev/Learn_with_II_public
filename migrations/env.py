@@ -10,6 +10,7 @@ from alembic import context
 from dotenv import load_dotenv
 
 from app.db.base import Base
+from app.db.url import normalize_database_url
 from app.models import book, user
 
 # this is the Alembic Config object, which provides
@@ -18,11 +19,12 @@ config = context.config
 
 load_dotenv()
 # The database address comes from the environment (.env locally, Render settings in production).
-config.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL"].replace("%", "%%"))
+config.set_main_option("sqlalchemy.url", normalize_database_url(os.environ["DATABASE_URL"]).replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
-if config.config_file_name is not None:
+# Skipped when the app runs migrations itself, so uvicorn keeps its own logging.
+if config.config_file_name is not None and not config.attributes.get("skip_logging_config"):
     fileConfig(config.config_file_name)
 
 # add your model's MetaData object here

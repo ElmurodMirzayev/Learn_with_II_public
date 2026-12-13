@@ -1,3 +1,4 @@
+
 """added columns verification_code and verification_code_expires
 
 Revision ID: cd418a5bd568

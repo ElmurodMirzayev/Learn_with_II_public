@@ -11,6 +11,7 @@ from app.core.security import decode_access_token
 from app.models.user import User
 from app.exceptions import EmailNotVerified, AuthRequired
 
+import os
 from typing import Annotated, AsyncGenerator
 
 
@@ -86,8 +87,13 @@ def get_current_active_user(current_user: Annotated[User, Depends(get_current_us
     return current_user
 
 
+def email_verification_required() -> bool:
+    # Set REQUIRE_EMAIL_VERIFICATION=false to let users in without confirming their email.
+    return os.getenv("REQUIRE_EMAIL_VERIFICATION", "true").strip().lower() not in {"0", "false", "no", "off"}
+
+
 def get_current_verified_user(current_user: Annotated[User, Depends(get_current_active_user)]) -> User:
-    if not current_user.is_email_verified:
+    if email_verification_required() and not current_user.is_email_verified:
         raise EmailNotVerified
     return current_user
 

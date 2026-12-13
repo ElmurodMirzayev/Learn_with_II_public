@@ -5,7 +5,7 @@ from app.schemas.auth import CreateUser, GetUser, VerifyCode, UpdateUser
 from app.api.deps import get_db, get_current_user_required, AsyncSessionDep
 from app.models.user import User
 from app.services import user_service
-from app.services.user_service import send_email, generate_code
+from app.services.user_service import EmailSendError, send_email, generate_code
 
 from fastapi import APIRouter, Request, Depends, HTTPException, status, Response
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
@@ -14,12 +14,15 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import select, insert, update, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import logging
 from typing import Annotated
 from datetime import datetime, timedelta, timezone
 
 from app import crud
 
 
+
+logger = logging.getLogger("uvicorn.error")
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -108,7 +111,16 @@ async def verify_email(
         user_in=user_data
     )
 
-    await send_email(current_user.email, code)
+    try:
+        await send_email(current_user.email, code)
+    except EmailSendError as exc:
+        logger.error("Verification email to user %s failed: %s", current_user.id, exc)
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Could not send the email. Try again later.",
+        )
+
+    return {"message": "Код отправлен на вашу почту."}
 
 
 @router.post("/verify_email/{user_id}/confirm")

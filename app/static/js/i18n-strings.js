@@ -2,6 +2,7 @@
    server messages are English and also get a Russian translation. */
 window.ELVER_I18N = {
     uz: {
+        "Could not send the email. Try again later.": "Xatni yuborib bo‘lmadi. Keyinroq qayta urinib ko‘ring.",
         // home
         "ElVer — читайте и проверяйте себя": "ElVer — o‘qing va o‘zingizni tekshiring",
         "Прочитайте тему и проверьте себя с ИИ": "Mavzuni o‘qing va AI bilan o‘zingizni tekshiring",
@@ -299,6 +300,7 @@ window.ELVER_I18N = {
     },
 
     ru: {
+        "Could not send the email. Try again later.": "Не удалось отправить письмо. Попробуйте позже.",
         "Could not find topics in this book. Check that the PDF has selectable text.": "Не удалось найти темы в книге. Проверьте, что в PDF есть текст, который можно выделить.",
         "The PDF has no selectable text (it may be a scan).": "В PDF нет текста, который можно выделить (возможно, это скан).",
         "Unexpected error while reading the PDF.": "Неожиданная ошибка при чтении PDF.",

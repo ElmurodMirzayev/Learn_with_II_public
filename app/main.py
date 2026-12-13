@@ -9,6 +9,7 @@ from fastapi import FastAPI, Request, Depends, status
 from sqlalchemy import text
 
 from app.db.session import engine
+from app.services.admin_seed import ensure_admin
 from fastapi.responses import RedirectResponse, JSONResponse
 
 from app.api.v1.router import router
@@ -42,6 +43,10 @@ async def lifespan(app: FastAPI):
         logger.info("Database migrations are up to date")
     except Exception:
         logger.exception("Database migrations failed")
+    try:
+        await ensure_admin()
+    except Exception:
+        logger.exception("Could not create the admin account")
     yield
 
 

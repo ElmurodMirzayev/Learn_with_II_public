@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}ElVer — читайте и проверяйте себя{% endblock %}
+
+{% block content %}
+<div class="page">
+    <section class="intro">
+        <div>
+            <h1>Прочитайте тему и проверьте себя с ИИ</h1>
+            <p class="intro-lead">Выберите учебник и читайте по темам. Потом пройдите тест или перескажите тему своими словами — ИИ проверит ответ и покажет в книге, где написан правильный ответ.</p>
+        </div>
+        <ol class="steps" aria-label="Как пользоваться">
+            <li class="step"><span>Читайте<small>книга разбита на темы</small></span></li>
+            <li class="step"><span>Проверьте себя<small>тест или пересказ</small></span></li>
+            <li class="step"><span>Найдите ответ в книге<small>ИИ подсветит нужное место</small></span></li>
+        </ol>
+    </section>
+
+    {% if username %}
+    <section class="shelf-section" aria-labelledby="libraryTitle">
+        <div class="shelf-head">
+            <h2 id="libraryTitle">Библиотека</h2>
+            <p>Учебники, доступные всем</p>
+        </div>
+        <div id="libraryStatus" class="status-box" role="status"><span class="spinner" aria-hidden="true"></span> Загружаем книги…</div>
+        <div id="libraryShelf" class="shelf" data-is-admin="{{ 'true' if is_admin else 'false' }}"></div>
+    </section>
+
+    {% if not is_admin %}
+    <section class="shelf-section" aria-labelledby="myBooksTitle">
+        <div class="shelf-head">
+            <h2 id="myBooksTitle">Мои книги</h2>
+            <p>Хранятся только в этом браузере и не загружаются на сервер</p>
+        </div>
+        <div id="myShelf" class="shelf"></div>
+    </section>
+    {% endif %}
+
+    {% else %}
+    <section class="panel login-invite">
+        <p>Войдите или создайте аккаунт, чтобы открыть учебники и проверять себя.</p>
+        <div>
+            <a href="/auth/login" class="btn btn-quiet">Войти</a>
+            <a href="/auth/register" class="btn btn-primary">Создать аккаунт</a>
+        </div>
+    </section>
+    {% endif %}
+</div>
+
+{% if username %}
+<div id="addBookOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addBookTitle">
+        <div class="modal-head">
+            <div>
+                <h2 id="addBookTitle">Добавить книгу</h2>
+                {% if is_admin %}
+                <p>Книга появится в библиотеке у всех. ИИ сам разобьёт её на темы.</p>
+                {% else %}
+                <p>Книга сохранится только в этом браузере. ИИ разобьёт её на темы, чтобы вы могли проверять себя.</p>
+                {% endif %}
+            </div>
+            <button type="button" class="icon-btn" data-close-modal aria-label="Закрыть">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+
+        <form id="addBookForm" class="form-stack" novalidate>
+            <div class="field">
+                <label for="bookPdf">PDF-файл книги</label>
+                <input type="file" id="bookPdf" accept="application/pdf,.pdf" required>
+                <span class="field-hint">В PDF должен быть текст, который можно выделить. Сканы без текста не подойдут.</span>
+            </div>
+            <div class="field">
+                <label for="bookTitle">Название</label>
+                <input type="text" id="bookTitle" placeholder="Например, Биология — 9 класс" required>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="bookAuthor">Автор</label>
+                    <input type="text" id="bookAuthor" placeholder="Имя автора" required>
+                </div>
+                <div class="field">
+                    <label for="bookCoverImage">Обложка (необязательно)</label>
+                    <input type="file" id="bookCoverImage" accept="image/*">
+                </div>
+            </div>
+            <div class="field">
+                <label for="bookDescription">Описание (необязательно)</label>
+                <textarea id="bookDescription" rows="2" placeholder="О чём эта книга"></textarea>
+            </div>
+            <div id="addBookError" class="notice notice-error" role="alert" hidden></div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-quiet" data-close-modal>Отмена</button>
+                <button type="submit" class="btn btn-primary">Добавить книгу</button>
+            </div>
+        </form>
+
+        <div id="addBookProgress" hidden>
+            <ol class="job" aria-live="polite">
+                <li class="job-step" data-step="file"><span class="job-step-icon" aria-hidden="true"></span><span><span class="job-step-label"></span><small class="job-step-detail"></small></span></li>
+                <li class="job-step" data-step="structure"><span class="job-step-icon" aria-hidden="true"></span><span><span>ИИ разбивает книгу на темы</span><small class="job-step-detail">Обычно это занимает до минуты</small></span></li>
+                <li class="job-step" data-step="done"><span class="job-step-icon" aria-hidden="true"></span><span><span>Книга готова</span><small class="job-step-detail"></small></span></li>
+            </ol>
+            <div id="addBookProgressError" class="notice notice-error" role="alert" hidden></div>
+            <div class="form-actions">
+                <button type="button" id="addBookRetry" class="btn btn-quiet" hidden>Попробовать ещё раз</button>
+                <button type="button" class="btn btn-quiet" data-close-modal>Закрыть</button>
+                <a id="addBookOpen" class="btn btn-primary" href="#" hidden>Открыть книгу</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if username %}
+<script src="{{ url_for('static', path='js/pdf-viewer.js') }}?v=20261213-1"></script>
+<script src="{{ url_for('static', path='js/local-books.js') }}?v=20261213-1"></script>
+<script src="{{ url_for('static', path='js/books.js') }}?v=20261213-1"></script>
+{% endif %}
+{% endblock %}

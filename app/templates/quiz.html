@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Тест — ElVer{% endblock %}
+
+{% block content %}
+<div class="quiz-layout">
+    <div class="page page-narrow" id="quiz"
+         data-book-id="{{ book_id }}" data-topic-id="{{ topic_id }}"
+         data-is-admin="{{ 'true' if is_admin else 'false' }}" data-local="{{ 'true' if local else 'false' }}">
+
+        <a class="back-link" id="backLink" href="/">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            <span>К книге</span>
+        </a>
+
+        <div class="quiz-head">
+            <div>
+                <h1>Тест</h1>
+                <p class="quiz-head-topic" id="quizTopic" data-i18n-ignore></p>
+            </div>
+            <div class="quiz-meta" id="quizMeta" hidden>
+                <span class="quiz-counter" id="quizCounter" aria-live="polite"></span>
+                {% if is_admin and not local %}
+                <button type="button" class="icon-btn" id="editBtn" title="Редактировать вопросы" aria-label="Редактировать вопросы" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <div id="quizStatus" class="status-box" role="status"><span class="spinner" aria-hidden="true"></span> Готовим вопросы…</div>
+
+        <section id="result" class="result" hidden aria-labelledby="resultTitle">
+            <div class="result-score" id="resultScore"></div>
+            <div class="result-text">
+                <strong id="resultTitle"></strong>
+                <p id="resultDetails"></p>
+            </div>
+            <div class="result-actions">
+                <a class="btn btn-quiet" id="resultBack" href="/">К книге</a>
+                <a class="btn btn-primary" id="resultAgain" href="#">Новый тест</a>
+            </div>
+        </section>
+
+        <div class="quiz-progress" id="quizProgress" hidden><span></span></div>
+        <div class="edit-bar" id="editBar" hidden>
+            <button type="button" class="btn btn-primary" id="editSave">Сохранить изменения</button>
+            <button type="button" class="btn btn-quiet" id="editCancel">Отменить</button>
+        </div>
+        <ol class="quiz-list" id="quizList"></ol>
+        <button type="button" class="add-question" id="addQuestionBtn" hidden>Добавить вопрос</button>
+
+        <div class="quiz-actions" id="quizActions" hidden>
+            <button type="button" class="btn btn-primary" id="finishBtn">Завершить тест</button>
+        </div>
+    </div>
+</div>
+
+<aside class="proof-panel" id="proofPanel" aria-labelledby="proofTitle" aria-hidden="true">
+    <div class="proof-head">
+        <div>
+            <h2 id="proofTitle">Ответ в книге</h2>
+            <p id="proofPage" aria-live="polite"></p>
+        </div>
+        <button type="button" class="icon-btn" id="proofClose" aria-label="Закрыть книгу">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </div>
+    <blockquote class="proof-quote" id="proofQuote" hidden></blockquote>
+    <div class="proof-body" id="proofBody"></div>
+</aside>
+
+<div id="confirmOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal-head"><h2 id="confirmTitle">Завершить тест?</h2></div>
+        <p id="confirmText" class="field-hint" style="font-size:1rem"></p>
+        <div class="form-actions" style="margin-top:1.25rem">
+            <button type="button" class="btn btn-quiet" id="confirmCancel">Вернуться к вопросам</button>
+            <button type="button" class="btn btn-primary" id="confirmFinish">Завершить</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/pdf-viewer.js') }}?v=20261213-1"></script>
+{% if local %}<script src="{{ url_for('static', path='js/local-books.js') }}?v=20261213-1"></script>{% endif %}
+<script src="{{ url_for('static', path='js/quiz.js') }}?v=20261213-1"></script>
+{% endblock %}

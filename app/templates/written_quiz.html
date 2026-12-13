@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Пересказ темы — ElVer{% endblock %}
+
+{% block content %}
+<div class="page page-narrow">
+    <a class="back-link" id="backLink" href="/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>К книге</span>
+    </a>
+
+    <section id="writtenQuiz" class="panel written"
+             data-book-id="{{ book_id }}" data-topic-id="{{ topic_id }}" data-local="{{ 'true' if local else 'false' }}">
+        <h1>Перескажите тему своими словами</h1>
+        <p class="quiz-head-topic" id="writtenTopic" data-i18n-ignore></p>
+        <p class="written-lead">Не нужно повторять текст дословно. Напишите главное, что вы поняли и запомнили. ИИ сравнит ответ с текстом темы, укажет ошибки и поставит балл из 10.</p>
+
+        <form id="writtenQuizForm" class="form-stack">
+            <div class="field">
+                <label for="userAnswere">Ваш пересказ</label>
+                <textarea id="userAnswere" name="user_answere" placeholder="Начните с главной мысли темы…" required></textarea>
+            </div>
+            <div id="writtenQuizError" class="notice notice-error" role="alert" hidden></div>
+            <div class="written-foot">
+                <p>Ответ проверяется только по тексту выбранной темы.</p>
+                <button id="writtenQuizSubmit" class="btn btn-primary" type="submit">Проверить пересказ</button>
+            </div>
+        </form>
+
+        <div id="writtenQuizResult" class="feedback" aria-live="polite" hidden>
+            <h2>Разбор от ИИ</h2>
+            <div id="writtenQuizResponse" class="feedback-body" data-i18n-ignore></div>
+            <div class="form-actions">
+                <button id="writtenQuizRestart" class="btn btn-quiet" type="button">Написать заново</button>
+                <a id="writtenBackBtn" class="btn btn-primary" href="/">Вернуться к книге</a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/marked@17.0.0/lib/marked.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.4.7/dist/purify.min.js"></script>
+{% if local %}<script src="{{ url_for('static', path='js/local-books.js') }}?v=20261213-1"></script>{% endif %}
+<script src="{{ url_for('static', path='js/written_quiz.js') }}?v=20261213-1"></script>
+{% endblock %}

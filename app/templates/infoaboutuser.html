@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Мой профиль — ElVer{% endblock %}
+{% block content %}
+<div class="page page-narrow">
+    <a href="/" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>К библиотеке</span>
+    </a>
+    <section class="panel profile">
+        <div class="profile-top">
+            <div class="profile-avatar" aria-hidden="true" data-i18n-ignore>{{ firstname[0]|upper }}{{ lastname[0]|upper }}</div>
+            <div>
+                <h1 data-i18n-ignore>{{ firstname }} {{ lastname }}</h1>
+                <p data-i18n-ignore>@{{ username }}</p>
+            </div>
+            {% if is_admin %}<span class="profile-badge">Администратор</span>{% endif %}
+        </div>
+
+        <dl class="profile-facts">
+            <dt>Имя пользователя</dt><dd data-i18n-ignore>{{ username }}</dd>
+            <dt>Электронная почта</dt><dd data-i18n-ignore>{{ email }}</dd>
+        </dl>
+
+        <section id="emailVerification" class="profile-verification {% if is_email_verified %}is-verified{% endif %}" data-user-id="{{ id }}" data-email="{{ email }}">
+            <div class="profile-verification-heading">
+                <div>
+                    <span class="profile-verification-label">Подтверждение почты</span>
+                    <strong id="emailVerificationState">{% if is_email_verified %}Email подтверждён{% else %}Подтвердите email{% endif %}</strong>
+                </div>
+                <span id="emailVerificationIcon" class="profile-verification-icon" aria-hidden="true">{% if is_email_verified %}✓{% else %}!{% endif %}</span>
+            </div>
+            {% if not is_email_verified %}
+                <p id="emailVerificationHint" class="profile-verification-hint">Мы отправим короткий код на {{ email }}. Подтверждение защищает ваш аккаунт и открывает учебные материалы.</p>
+                <button id="sendVerificationCodeBtn" class="profile-verification-send" type="button">Отправить код</button>
+                <form id="emailVerificationForm" class="profile-verification-form" hidden>
+                    <label for="emailVerificationCode">Код из письма</label>
+                    <div class="profile-verification-code-row"><input id="emailVerificationCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="Введите код" required><button id="confirmVerificationCodeBtn" type="submit">Подтвердить</button></div>
+                </form>
+                <button id="resendVerificationCodeBtn" class="profile-verification-resend" type="button" hidden>Отправить код повторно</button>
+            {% endif %}
+            <p id="emailVerificationMessage" class="profile-verification-message" role="status" aria-live="polite"></p>
+        </section>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/profile.js') }}?v=20261213-1"></script>{% endblock %}

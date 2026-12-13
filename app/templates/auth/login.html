@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Вход — ElVer{% endblock %}
+{% block content %}
+<div class="auth">
+    <section class="panel auth-card" aria-labelledby="loginTitle">
+        <h1 id="loginTitle">Вход в ElVer</h1>
+        <p>Введите имя пользователя и пароль.</p>
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+        <form id="loginForm" class="form-stack">
+            <div class="field"><label for="username">Имя пользователя</label><input id="username" type="text" autocomplete="username" required autofocus></div>
+            <div class="field"><label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" required></div>
+            <button type="submit" class="btn btn-primary register-button">Войти</button>
+        </form>
+        <p class="auth-switch">Нет аккаунта? <a href="/auth/register">Зарегистрироваться</a></p>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/login.js') }}?v=20261213-1"></script>{% endblock %}

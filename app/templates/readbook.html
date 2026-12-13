@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Чтение книги — ElVer{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="reader" id="reader"
+     data-book-id="{{ book_id }}" data-topic-id="{{ topic_id or '' }}"
+     data-is-admin="{{ 'true' if is_admin else 'false' }}" data-local="{{ 'true' if local else 'false' }}">
+
+    <div class="reader-bar">
+        <button type="button" class="icon-btn topics-toggle" id="topicsToggle" aria-controls="readerAside" aria-expanded="false" aria-label="Темы книги" title="Темы книги">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </button>
+        <a href="/" class="icon-btn" aria-label="К библиотеке" title="К библиотеке">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+        <div class="reader-bar-title">
+            <div class="reader-book-title" id="readerBookTitle" data-i18n-ignore></div>
+            <div class="reader-topic-title" id="readerTopicTitle" data-i18n-ignore></div>
+        </div>
+        <div class="reader-zoom" aria-label="Масштаб">
+            <button type="button" class="icon-btn" id="zoomOut" aria-label="Уменьшить страницу">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 12h12"/></svg>
+            </button>
+            <span id="zoomLevel">100%</span>
+            <button type="button" class="icon-btn" id="zoomIn" aria-label="Увеличить страницу">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
+            </button>
+        </div>
+        <button type="button" class="btn btn-primary check-btn" id="checkBtn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg>
+            <span class="check-btn-label">Проверить себя</span>
+        </button>
+    </div>
+
+    <aside class="reader-aside" id="readerAside" aria-label="Темы книги">
+        <h2 class="aside-title">Темы</h2>
+        <div id="asideStatus" class="aside-status" role="status">Загрузка тем…</div>
+        <ol id="topicList" class="topic-list"></ol>
+
+        {% if is_admin and not local %}
+        <section class="aside-admin" aria-labelledby="adminTitle">
+            <h3 id="adminTitle">Управление темами</h3>
+            <p id="structureInfo"></p>
+            <button type="button" class="btn btn-quiet btn-block" id="restructureBtn">Разбить на темы заново</button>
+            <details>
+                <summary>Загрузить темы из JSON</summary>
+                <textarea id="topicsJson" class="input" rows="6" placeholder='[{"title": "1-§. ...", "content": "...", "start_page": 5, "end_page": 8}]'></textarea>
+                <button type="button" class="btn btn-quiet btn-block" id="saveJsonBtn">Сохранить темы</button>
+                <p id="jsonMessage" role="status"></p>
+            </details>
+        </section>
+        {% endif %}
+
+        {% if local %}
+        <section class="aside-admin" id="localRetry" hidden>
+            <p>ИИ не смог разбить книгу на темы. Можно попробовать ещё раз.</p>
+            <button type="button" class="btn btn-quiet btn-block" id="localRetryBtn">Разбить на темы</button>
+        </section>
+        {% endif %}
+    </aside>
+    <div class="reader-drawer-overlay" id="drawerOverlay"></div>
+
+    <div class="reader-main">
+        <div id="readerStatus" class="status-box" role="status"><span class="spinner" aria-hidden="true"></span> Открываем книгу…</div>
+        <div id="pdfPages"></div>
+    </div>
+</div>
+
+<div id="checkOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="checkTitle">
+        <div class="modal-head">
+            <h2 id="checkTitle">Проверить себя</h2>
+            <button type="button" class="icon-btn" data-close-modal aria-label="Закрыть">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+
+        <div id="checkNoTopics" class="notice notice-info" hidden>У этой книги пока нет тем. Когда книга будет разбита на темы, здесь можно будет проверить себя.</div>
+
+        <div id="checkTopicBox" class="check-topic" hidden>
+            <div>
+                <span class="check-topic-label">Тема</span>
+                <strong id="checkTopicName" data-i18n-ignore></strong>
+            </div>
+            <button type="button" class="btn btn-text" id="changeTopicBtn">Изменить</button>
+        </div>
+
+        <div id="stepTopic" hidden>
+            <p class="field-hint" style="margin-bottom:.6rem">Выберите тему, по которой хотите проверить себя.</p>
+            <div id="topicPicker" class="topic-picker" data-i18n-ignore></div>
+        </div>
+
+        <div id="stepMode" class="choice-list" hidden>
+            <button type="button" class="choice" id="modeTest">
+                <span class="choice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span>
+                <span><strong>Тест</strong><small>Вопросы с вариантами ответа. После теста увидите ошибки и место в книге, где был ответ.</small></span>
+            </button>
+            <button type="button" class="choice" id="modeWritten">
+                <span class="choice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg></span>
+                <span><strong>Пересказ</strong><small>Напишите своими словами, что запомнили. ИИ проверит по тексту темы и поставит балл.</small></span>
+            </button>
+        </div>
+
+        <div id="stepTest" hidden>
+            <div class="amount-row">
+                <label class="field-label" for="amountInput">Сколько вопросов</label>
+                <input id="amountInput" class="input" type="number" min="1" max="20" value="10" inputmode="numeric">
+            </div>
+            {% if not local %}
+            <div class="choice-list" role="radiogroup" aria-label="Откуда взять вопросы">
+                <label class="choice">
+                    <input type="radio" name="questionSource" value="ai" checked>
+                    <span><strong>Новые вопросы от ИИ</strong><small>ИИ составит вопросы по тексту темы. Это займёт до минуты.</small></span>
+                </label>
+                <label class="choice">
+                    <input type="radio" name="questionSource" value="saved">
+                    <span><strong>Готовые вопросы</strong><small>Вопросы, которые уже есть по этой теме. Открываются сразу.</small></span>
+                </label>
+            </div>
+            {% endif %}
+            <div id="amountError" class="notice notice-error" role="alert" hidden style="margin-top:1rem"></div>
+            <div class="form-actions" style="margin-top:1.25rem">
+                <button type="button" class="btn btn-quiet" id="testBackBtn">Назад</button>
+                <button type="button" class="btn btn-primary" id="startTestBtn">Начать тест</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/pdf-viewer.js') }}?v=20261213-1"></script>
+{% if local %}<script src="{{ url_for('static', path='js/local-books.js') }}?v=20261213-1"></script>{% endif %}
+<script src="{{ url_for('static', path='js/readbook.js') }}?v=20261213-1"></script>
+{% endblock %}

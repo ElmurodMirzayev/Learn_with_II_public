@@ -1,5 +1,7 @@
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import ForeignKey, Text, true
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, LargeBinary, String, Text, func, true
 from app.db.base import Base
 
 
@@ -60,3 +62,18 @@ class Variant(Base):
     question_id: Mapped[int] = mapped_column(ForeignKey("questions.id"))
     variant: Mapped[str]
     is_correct: Mapped[bool] = mapped_column(default=False)
+
+
+class StoredFile(Base):
+    """An uploaded file (book PDF or cover) kept in the database.
+
+    Free hosts wipe their disk on every restart, so uploads live here instead.
+    """
+    __tablename__ = "stored_files"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(String(80), unique=True, index=True)
+    content_type: Mapped[str] = mapped_column(String(120))
+    size: Mapped[int]
+    data: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -2,6 +2,9 @@
    server messages are English and also get a Russian translation. */
 window.ELVER_I18N = {
     uz: {
+        "Удалить книгу": "Kitobni o‘chirish",
+        "Удалить книгу из библиотеки? Её больше не увидит никто из пользователей.": "Kitob kutubxonadan o‘chirilsinmi? Uni boshqa hech bir foydalanuvchi ko‘rmaydi.",
+        "The PDF file of this book is missing. Upload the book again.": "Bu kitobning PDF fayli topilmadi. Kitobni qayta yuklang.",
         "Could not send the email. Try again later.": "Xatni yuborib bo‘lmadi. Keyinroq qayta urinib ko‘ring.",
         // home
         "ElVer — читайте и проверяйте себя": "ElVer — o‘qing va o‘zingizni tekshiring",
@@ -160,6 +163,8 @@ window.ELVER_I18N = {
     },
 
     en: {
+        "Удалить книгу": "Delete book",
+        "Удалить книгу из библиотеки? Её больше не увидит никто из пользователей.": "Delete the book from the library? No user will see it anymore.",
         "ElVer — читайте и проверяйте себя": "ElVer — read and test yourself",
         "Прочитайте тему и проверьте себя с ИИ": "Read a topic and test yourself with AI",
         "Выберите учебник и читайте по темам. Потом пройдите тест или перескажите тему своими словами — ИИ проверит ответ и покажет в книге, где написан правильный ответ.": "Pick a textbook and read it topic by topic. Then take a quiz or retell the topic in your own words — the AI checks your answer and shows where the right answer is in the book.",
@@ -300,6 +305,7 @@ window.ELVER_I18N = {
     },
 
     ru: {
+        "The PDF file of this book is missing. Upload the book again.": "PDF-файл этой книги не найден. Загрузите книгу заново.",
         "Could not send the email. Try again later.": "Не удалось отправить письмо. Попробуйте позже.",
         "Could not find topics in this book. Check that the PDF has selectable text.": "Не удалось найти темы в книге. Проверьте, что в PDF есть текст, который можно выделить.",
         "The PDF has no selectable text (it may be a scan).": "В PDF нет текста, который можно выделить (возможно, это скан).",

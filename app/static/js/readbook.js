@@ -389,6 +389,16 @@ el("saveJsonBtn")?.addEventListener("click", async () => {
     }
 });
 
+el("deleteBookBtn")?.addEventListener("click", async () => {
+    if (!window.confirm("Удалить книгу из библиотеки? Её больше не увидит никто из пользователей.")) return;
+    try {
+        await fetchJson(`/book/${bookId}`, { method: "DELETE" });
+        window.location.href = "/";
+    } catch (error) {
+        window.alert(error.message);
+    }
+});
+
 // ------------------------------------------------------------ local: retry structuring
 
 el("localRetryBtn")?.addEventListener("click", async () => {

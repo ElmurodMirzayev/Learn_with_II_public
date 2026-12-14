@@ -121,19 +121,22 @@ async def create_book(
             and not (upload_pdf.filename or "").lower().endswith(".pdf"):
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="The book file must be a PDF")
 
-    filename_pdf = await book_service.save_upload(upload_pdf, book_service.UPLOAD_BOOK_PATH)
-    cover_url = ""
-    if upload_cover_image is not None and upload_cover_image.filename:
-        filename_img = await book_service.save_upload(upload_cover_image, book_service.UPLOAD_IMAGE_PATH)
-        cover_url = f"{book_service.URL_COVER_IMAGES}/{filename_img}"
+    try:
+        pdf_url = await book_service.save_upload(async_session, upload_pdf, "application/pdf")
+        cover_url = ""
+        if upload_cover_image is not None and upload_cover_image.filename:
+            cover_url = await book_service.save_upload(async_session, upload_cover_image, "image/jpeg")
+    except book_service.UploadTooLarge as exc:
+        await async_session.rollback()
+        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail=str(exc))
 
     book_in = BookCreate(
         title=title,
         description=description,
         author=author,
         cover_image=cover_url,
-        pdf_file=f"{book_service.URL_PDF_FILES}/{filename_pdf}",
-        file_name=filename_pdf,
+        pdf_file=pdf_url,
+        file_name=upload_pdf.filename or "book.pdf",
     )
 
     current_book_id = await crud.create_book(async_session=async_session, book_in=book_in)
@@ -149,6 +152,16 @@ async def create_book(
         "current_book_id": current_book_id,
         "structure_status": StructureStatus.PROCESSING,
     }
+
+
+@router.delete("/{book_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(get_current_admin_user)])
+async def delete_book(async_session: AsyncSessionDep, book_id: int):
+    """Hide a book from the library (its topics and questions stay for history)."""
+    book = await async_session.get(Book, book_id)
+    if not book or not book.is_active:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
+    book.is_active = False
+    await async_session.commit()
 
 
 @router.post("/{book_id}", dependencies=[Depends(get_current_admin_user)])

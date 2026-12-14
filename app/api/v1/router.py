@@ -9,6 +9,7 @@ from app.api.v1.question import router as question_router
 from app.api.v1.variant import router as variant_router
 from app.api.v1.written_quiz import router as written_quiz_router
 from app.api.v1.local_book import router as local_book_router
+from app.api.v1.files import router as files_router
 
 
 
@@ -17,6 +18,8 @@ router = APIRouter()
 
 router.include_router(auth_router)
 router.include_router(users_router)
+# Public like /static: covers are shown on the home page before login.
+router.include_router(files_router)
 
 router.include_router(
     local_book_router,

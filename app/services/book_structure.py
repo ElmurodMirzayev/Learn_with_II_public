@@ -63,9 +63,9 @@ MAX_DIGEST_CHARS = 60_000
 
 # ---------------------------------------------------------------- reading
 
-def read_pdf_pages(pdf_path: str) -> tuple[list[PageText], list[OutlineEntry]]:
-    """Extract text and heading candidates from a PDF on disk (blocking)."""
-    doc = pymupdf.open(pdf_path)
+def read_pdf_pages(pdf: str | bytes) -> tuple[list[PageText], list[OutlineEntry]]:
+    """Extract text and heading candidates from a PDF path or PDF bytes (blocking)."""
+    doc = pymupdf.open(stream=pdf, filetype="pdf") if isinstance(pdf, bytes) else pymupdf.open(pdf)
     try:
         raw_pages: list[list[tuple[str, float, bool]]] = []
         sizes: list[float] = []
